@@ -59,10 +59,10 @@ test('findVariant / findCategory / findOption navegam a árvore', () => {
 });
 
 test('activeVariant usa a variante salva e cai na primeira quando não há escolha', () => {
-  const meal = findMeal(MEALS, 'lanche-tarde-1');
-  assertEqual(activeVariant(meal, { 'lanche-tarde-1': 'whey' }).id, 'whey');
+  const meal = findMeal(MEALS, 'lanche-tarde');
+  assertEqual(activeVariant(meal, { 'lanche-tarde': 'whey' }).id, 'whey');
   assertEqual(activeVariant(meal, {}).id, 'iogurte');
-  assertEqual(activeVariant(meal, { 'lanche-tarde-1': 'nao-existe' }).id, 'iogurte');
+  assertEqual(activeVariant(meal, { 'lanche-tarde': 'nao-existe' }).id, 'iogurte');
 });
 
 // --------------------------------------------------------------- picker.js
@@ -85,7 +85,7 @@ test('rollCategory respeita pick=2 dos vegetais', () => {
 });
 
 test('rollVariant escolhe entre as variantes existentes', () => {
-  const meal = findMeal(MEALS, 'lanche-tarde-1');
+  const meal = findMeal(MEALS, 'lanche-tarde');
   const id = rollVariant(meal, seededRng(5));
   assert(['iogurte', 'whey'].includes(id), 'variante inválida');
   assertEqual(rollVariant(findMeal(MEALS, 'cafe'), seededRng(5)), 'default');
@@ -126,9 +126,9 @@ test('rollMeal com force ignora o trava e re-sorteia', () => {
   assert(out.picks['almoco/default/proteina'].length === 1, 'deve sortear 1 proteína');
 });
 
-test('rollDay preenche as 6 refeições', () => {
+test('rollDay preenche as 5 refeições', () => {
   const next = rollDay(MEALS, defaultState('2026-08-24'), { rng: seededRng(42) });
-  assertEqual(Object.keys(next.variant).length, 6);
+  assertEqual(Object.keys(next.variant).length, 5);
   MEALS.forEach((meal) => {
     const variant = activeVariant(meal, next.variant);
     variant.categories.forEach((cat) => {
@@ -157,16 +157,17 @@ test('currentMealIndex acompanha o relógio', () => {
   assertEqual(currentMealIndex(MEALS, at('10:05')), 1);
   assertEqual(currentMealIndex(MEALS, at('12:45')), 2);
   assertEqual(currentMealIndex(MEALS, at('14:29')), 2);
-  assertEqual(currentMealIndex(MEALS, at('18:00')), 4);
-  assertEqual(currentMealIndex(MEALS, at('23:59')), 5);
+  assertEqual(currentMealIndex(MEALS, at('16:30')), 3);
+  assertEqual(currentMealIndex(MEALS, at('18:00')), 3);
+  assertEqual(currentMealIndex(MEALS, at('23:59')), 4);
 });
 
 test('mealStatuses marca passado / agora / futuro', () => {
-  assertEqual(mealStatuses(MEALS, at('12:45')), ['past', 'past', 'now', 'upcoming', 'upcoming', 'upcoming']);
+  assertEqual(mealStatuses(MEALS, at('12:45')), ['past', 'past', 'now', 'upcoming', 'upcoming']);
 });
 
 test('antes da primeira refeição nada está marcado como agora', () => {
-  assertEqual(mealStatuses(MEALS, at('05:00')), ['upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+  assertEqual(mealStatuses(MEALS, at('05:00')), ['upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
 });
 
 test('focusMealIndex segue o relógio quando nada foi marcado', () => {
@@ -179,8 +180,8 @@ test('focusMealIndex pula para a próxima refeição depois de marcar a atual', 
 });
 
 test('focusMealIndex pula várias refeições marcadas seguidas', () => {
-  const done = { almoco: true, 'lanche-tarde-1': true, 'lanche-tarde-2': true };
-  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), 5);
+  const done = { almoco: true, 'lanche-tarde': true };
+  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), 4);
 });
 
 test('focusMealIndex para na última refeição quando tudo já foi marcado', () => {
@@ -190,7 +191,7 @@ test('focusMealIndex para na última refeição quando tudo já foi marcado', ()
 
 test('focusMealIndex ignora refeições já marcadas que ficaram para trás', () => {
   // Café marcado de manhã não deve mexer no foco da tarde.
-  assertEqual(focusMealIndex(MEALS, { done: { cafe: true } }, at('17:30')), 4);
+  assertEqual(focusMealIndex(MEALS, { done: { cafe: true } }, at('17:30')), 3);
 });
 
 // ---------------------------------------------------------------- state.js

@@ -167,9 +167,9 @@ export const MEALS = Object.freeze([
   },
 
   {
-    id: 'lanche-tarde-1',
-    time: '14:30',
-    name: 'Lanche da tarde 1',
+    id: 'lanche-tarde',
+    time: '16:00',
+    name: 'Lanche da tarde',
     emoji: '🥛',
     variants: [
       {
@@ -214,39 +214,6 @@ export const MEALS = Object.freeze([
   },
 
   {
-    id: 'lanche-tarde-2',
-    time: '17:00',
-    name: 'Lanche da tarde 2',
-    emoji: '🥗',
-    variants: [
-      {
-        id: 'default',
-        label: null,
-        fixed: ['Acompanhamento: tomate, repolho ou legumes da sua escolha (substituindo a porção de 50g de folhas).'],
-        categories: [
-          {
-            id: 'proteina',
-            label: 'Escolha 1 proteína',
-            pick: 1,
-            options: [
-              OVO,
-              FRANGO_DESFIADO,
-              { id: 'carne-moida-acem', name: 'Carne moída (acém cozido)', qty: '2 colheres de sopa cheias (55g)' },
-              { id: 'sardinha', name: 'Sardinha em conserva no óleo', qty: '4 colheres de sopa (60g)' },
-            ],
-          },
-          {
-            id: 'carboidrato',
-            label: 'Escolha 1 carboidrato',
-            pick: 1,
-            options: [PAO_FRANCES, PAO_ARTESANO],
-          },
-        ],
-      },
-    ],
-  },
-
-  {
     id: 'jantar',
     time: '19:00',
     name: 'Jantar',
@@ -255,7 +222,7 @@ export const MEALS = Object.freeze([
       {
         id: 'default',
         label: null,
-        note: 'Prioridade: digestão leve.',
+        note: 'Refeição única da noite: incorpora o antigo lanche das 17:00. Prioridade: digestão leve.',
         fixed: [],
         categories: [
           {
@@ -271,13 +238,14 @@ export const MEALS = Object.freeze([
           },
           {
             id: 'proteina',
-            label: 'Escolha 1 proteína',
+            label: 'Escolha 1 proteína (porção do jantar + do antigo lanche das 17:00)',
             pick: 1,
             options: [
-              { id: 'frango-sobrecoxa', name: 'Frango (sobrecoxa sem pele/filé)', qty: '2 unidades pequenas (100g)' },
-              { id: 'carne-moida-patinho', name: 'Carne moída (patinho refogado / hambúrguer magro)', qty: '4 colheres de sopa cheias (100g)' },
-              { id: 'sardinha', name: 'Sardinha em conserva no óleo', qty: '6 colheres de sopa (120g)' },
-              { id: 'peixe', name: 'Peixe (filé de tilápia cozido)', qty: '2 filés médios (120g)' },
+              { id: 'frango', name: 'Frango (sobrecoxa sem pele, filé ou desfiado)', qty: '150g' },
+              { id: 'carne-moida', name: 'Carne moída (patinho ou acém refogado)', qty: '6 colheres de sopa cheias (155g)' },
+              { id: 'peixe', name: 'Peixe (filé de tilápia/pescada cozido)', qty: '2 filés grandes (180g)' },
+              { id: 'sardinha', name: 'Sardinha em conserva no óleo', qty: '9 colheres de sopa (180g)' },
+              { id: 'ovo', name: 'Ovo de galinha frito/mexido', qty: '3 unidades médias (150g)' },
             ],
           },
           {
@@ -285,9 +253,11 @@ export const MEALS = Object.freeze([
             label: 'Escolha 1 carboidrato',
             pick: 1,
             options: [
-              { id: 'macaxeira', name: 'Macaxeira (mandioca/aipim cozido)', qty: '1 colher de sopa rasa (25g)' },
-              { id: 'macarrao', name: 'Macarrão integral cozido', qty: '1 colher de arroz rasa (25g)' },
-              { id: 'batata', name: 'Batata inglesa cozida', qty: '2 colheres de sopa cheias (60g)' },
+              { id: 'batata', name: 'Batata inglesa cozida', qty: '4 colheres de sopa cheias (100g)' },
+              { id: 'macaxeira', name: 'Macaxeira (mandioca/aipim cozido)', qty: '2 colheres de sopa rasas (50g)' },
+              { id: 'macarrao', name: 'Macarrão integral cozido', qty: '2 colheres de arroz rasas (50g)' },
+              { id: 'pao-frances', name: 'Pão francês', qty: '2 unidades (50g)' },
+              { id: 'pao-artesano', name: 'Pão artesano (forma tradicional)', qty: '2 fatias (50g)' },
             ],
           },
         ],

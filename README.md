@@ -5,7 +5,7 @@ App de página única para seguir o plano alimentar sem rolar a lista inteira de
 - Sorteia **uma** opção por categoria, uma vez por dia, e trava a escolha (recarregar não muda nada).
 - Mostra sempre qual é a **refeição de agora** numa barra fixa no topo, com botão "Ir".
 - Toque numa opção para trocar; 🎲 re-sorteia a categoria, a refeição ou o dia inteiro.
-- Marque cada refeição como feita — a barra de progresso mostra `3/6`.
+- Marque cada refeição como feita — a barra de progresso mostra `3/5`.
 - Vira o dia sozinho à meia-noite: novas escolhas, marcações zeradas.
 - Funciona offline e instala na tela inicial do celular.
 
@@ -29,7 +29,7 @@ Relógio simulado para teste: <http://localhost:8123/?now=2026-08-24T13:00>
 node src/tests.js
 ```
 
-Ou abra <http://localhost:8123/tests.html> no navegador. São 28 testes das funções puras
+Ou abra <http://localhost:8123/tests.html> no navegador. São 33 testes das funções puras
 (sorteio, relógio, estado, tolerância a storage quebrado).
 
 ## Publicar de graça no GitHub Pages
