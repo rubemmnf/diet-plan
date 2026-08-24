@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir offline e exibe as notificações agendadas.
-const CACHE = 'plano-alimentar-v2';
+const CACHE = 'plano-alimentar-v3';
 
 const SHELL = [
   './',
@@ -33,12 +33,26 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// O GitHub Pages responde com `Cache-Control: max-age=600`, então o cache HTTP do
+// navegador serviria a versão antiga por até 10 minutos depois de um deploy.
+// `cache: 'no-cache'` força uma revalidação condicional: barata (304 quando nada
+// mudou) e faz a atualização chegar já no próximo carregamento.
+function revalidatingFetch(request) {
+  // Requisições de navegação não podem ser reconstruídas; vão como estão.
+  if (request.mode === 'navigate') return fetch(request);
+  try {
+    return fetch(new Request(request, { cache: 'no-cache' }));
+  } catch {
+    return fetch(request);
+  }
+}
+
 // Rede primeiro, cache como rede de segurança: o app atualiza sozinho quando
 // há conexão e continua abrindo quando não há.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    revalidatingFetch(event.request)
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
