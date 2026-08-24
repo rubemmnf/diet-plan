@@ -2,7 +2,7 @@
 import { MEALS } from './data.js';
 import { keyFor, findMeal, findVariant, findCategory, findOption, activeVariant } from './model.js';
 import { pickN, rollCategory, rollVariant, rollMeal, rollDay } from './picker.js';
-import { timeToMinutes, currentMealIndex, mealStatuses } from './schedule.js';
+import { timeToMinutes, currentMealIndex, mealStatuses, focusMealIndex } from './schedule.js';
 import {
   dateKey, defaultState, normalizeState, rolloverIfNeeded,
   setPick, togglePick, doneCount, readStored, writeStored, loadState,
@@ -167,6 +167,30 @@ test('mealStatuses marca passado / agora / futuro', () => {
 
 test('antes da primeira refeição nada está marcado como agora', () => {
   assertEqual(mealStatuses(MEALS, at('05:00')), ['upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+});
+
+test('focusMealIndex segue o relógio quando nada foi marcado', () => {
+  assertEqual(focusMealIndex(MEALS, { done: {} }, at('12:45')), 2);
+  assertEqual(focusMealIndex(MEALS, { done: {} }, at('05:00')), 0);
+});
+
+test('focusMealIndex pula para a próxima refeição depois de marcar a atual', () => {
+  assertEqual(focusMealIndex(MEALS, { done: { almoco: true } }, at('12:45')), 3);
+});
+
+test('focusMealIndex pula várias refeições marcadas seguidas', () => {
+  const done = { almoco: true, 'lanche-tarde-1': true, 'lanche-tarde-2': true };
+  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), 5);
+});
+
+test('focusMealIndex para na última refeição quando tudo já foi marcado', () => {
+  const done = Object.fromEntries(MEALS.map((meal) => [meal.id, true]));
+  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), MEALS.length - 1);
+});
+
+test('focusMealIndex ignora refeições já marcadas que ficaram para trás', () => {
+  // Café marcado de manhã não deve mexer no foco da tarde.
+  assertEqual(focusMealIndex(MEALS, { done: { cafe: true } }, at('17:30')), 4);
 });
 
 // ---------------------------------------------------------------- state.js

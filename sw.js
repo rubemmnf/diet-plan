@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir offline e exibe as notificações agendadas.
-const CACHE = 'plano-alimentar-v3';
+const CACHE = 'plano-alimentar-v4';
 
 const SHELL = [
   './',

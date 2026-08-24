@@ -100,8 +100,19 @@ const handlers = {
     commit(rollDay(MEALS, { ...state, locked: {} }, { force: true }));
   },
 
+  // Ao marcar como feita, o foco anda para a próxima refeição ainda pendente,
+  // mesmo que ainda não seja a hora dela. Desmarcar não move nada.
   done(dataset) {
-    commit(toggleDone(state, dataset.meal));
+    const next = toggleDone(state, dataset.meal);
+    const wasMarked = Boolean(next.done[dataset.meal]);
+    commit(next);
+    if (!wasMarked) return;
+
+    const target = ui.focusedMeal(state, getNow()).meal;
+    if (target.id === dataset.meal) return;
+    ui.moveFocusTo(dataset.meal, target.id);
+    refresh();
+    ui.scrollToMeal(target.id);
   },
 
   goto(meal) {

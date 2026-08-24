@@ -2,7 +2,7 @@
 // o estado de visualização (quais cartões estão abertos).
 import { MEALS, ADJUSTMENTS } from './data.js';
 import { keyFor, activeVariant, findMeal, hasVariants, pickedOptions } from './model.js';
-import { mealStatuses, currentMealIndex } from './schedule.js';
+import { mealStatuses, currentMealIndex, focusMealIndex, isBeforeFirstMeal } from './schedule.js';
 import { doneCount } from './state.js';
 
 const el = (id) => document.getElementById(id);
@@ -97,15 +97,15 @@ function detailHtml(meal, variant, state) {
   return `<div class="detail">${tabs}${cats}</div>`;
 }
 
-function mealHtml(meal, state, status) {
+function mealHtml(meal, state, status, focus) {
   const variant = activeVariant(meal, state.variant);
   const isOpen = expanded.has(meal.id);
   const isDone = Boolean(state.done[meal.id]);
-  const badge = status === 'now' ? '<span class="meal-badge">AGORA</span>' : '';
+  const badge = focus.isFocused ? `<span class="meal-badge">${focus.label}</span>` : '';
 
   return (
     `<section class="meal" id="meal-${meal.id}" data-meal="${meal.id}"` +
-    ` data-status="${status}" data-open="${isOpen}" data-done="${isDone}">` +
+    ` data-status="${status}" data-focus="${focus.isFocused}" data-open="${isOpen}" data-done="${isDone}">` +
     `<button class="meal-head" type="button" aria-expanded="${isOpen}" data-action="toggle" data-meal="${meal.id}">` +
     `<span class="meal-time">${escapeHtml(meal.time)}</span>` +
     `<span class="meal-name">${meal.emoji} ${escapeHtml(meal.name)}</span>` +
@@ -122,32 +122,51 @@ function mealHtml(meal, state, status) {
 
 // ------------------------------------------------------------------ render
 
+// A refeição em foco é a do relógio, ou a próxima ainda não marcada.
+// É ela que aparece na barra fixa, ganha o destaque e recebe o botão "Ir".
+export function focusedMeal(state, now) {
+  const index = focusMealIndex(MEALS, state, now);
+  // "AGORA" só quando o foco coincide com o relógio; adiantado, é "A SEGUIR".
+  const onTheClock = index === currentMealIndex(MEALS, now) && !isBeforeFirstMeal(MEALS, now);
+  return { index, meal: MEALS[index], label: onTheClock ? 'AGORA' : 'A SEGUIR' };
+}
+
 export function render(state, now) {
   const statuses = mealStatuses(MEALS, now);
-  const currentIndex = currentMealIndex(MEALS, now);
-  const currentMeal = MEALS[currentIndex];
+  const focus = focusedMeal(state, now);
   const done = doneCount(state);
 
   el('today').textContent = formatDate(now);
-  el('nowbar-meal').textContent = `${currentMeal.time} · ${currentMeal.name}`;
-  el('nowbar-tag').textContent = statuses[currentIndex] === 'now' ? 'AGORA' : 'A SEGUIR';
+  el('nowbar-meal').textContent = `${focus.meal.time} · ${focus.meal.name}`;
+  el('nowbar-tag').textContent = focus.label;
   el('nowbar-progress').textContent = `${done}/${MEALS.length}`;
   el('nowbar-fill').style.width = `${(done / MEALS.length) * 100}%`;
-  el('btn-goto').dataset.target = currentMeal.id;
+  el('btn-goto').dataset.target = focus.meal.id;
 
-  // Na primeira renderização a refeição de agora já vem aberta.
+  // Na primeira renderização a refeição em foco já vem aberta.
   const isFirstRender = !scrolledOnce;
-  if (isFirstRender) expanded.add(currentMeal.id);
+  if (isFirstRender) expanded.add(focus.meal.id);
 
   const scrollY = window.scrollY;
-  el('meals').innerHTML = MEALS.map((meal, i) => mealHtml(meal, state, statuses[i])).join('');
+  el('meals').innerHTML = MEALS
+    .map((meal, i) => mealHtml(meal, state, statuses[i], {
+      isFocused: i === focus.index,
+      label: focus.label,
+    }))
+    .join('');
 
   if (isFirstRender) {
     scrolledOnce = true;
-    scrollToMeal(currentMeal.id, 'auto');
+    scrollToMeal(focus.meal.id, 'auto');
   } else {
     window.scrollTo({ top: scrollY });
   }
+}
+
+// Fecha um cartão e abre outro — usado ao marcar uma refeição como feita.
+export function moveFocusTo(fromMealId, toMealId) {
+  if (fromMealId && fromMealId !== toMealId) expanded.delete(fromMealId);
+  expanded.add(toMealId);
 }
 
 export function scrollToMeal(mealId, behavior = 'smooth') {

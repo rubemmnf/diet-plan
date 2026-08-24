@@ -181,7 +181,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
   overflow: hidden;
 }
 
-.meal[data-status="now"] { border-color: var(--accent); border-width: 2px; }
+.meal[data-focus="true"] { border-color: var(--accent); border-width: 2px; }
 .meal[data-status="past"] { opacity: 0.72; }
 .meal[data-done="true"] .meal-name { text-decoration: line-through; text-decoration-color: var(--muted); }
 
