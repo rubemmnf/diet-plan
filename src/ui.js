@@ -92,12 +92,9 @@ function detailHtml(meal, variant, state) {
         `${escapeHtml(v.label || 'Padrão')}</button>`).join('') + '</div>'
     : '';
 
-  const fixed = (variant.fixed || []).length
-    ? `<ul class="fixed-list">${variant.fixed.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`
-    : '';
-
+  // Os itens fixos já aparecem no resumo, que fica sempre visível; repeti-los aqui duplicaria a informação.
   const cats = variant.categories.map((c) => categoryHtml(meal, variant, c, state)).join('');
-  return `<div class="detail">${tabs}${fixed}${cats}</div>`;
+  return `<div class="detail">${tabs}${cats}</div>`;
 }
 
 function mealHtml(meal, state, status) {

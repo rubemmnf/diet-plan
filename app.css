@@ -296,7 +296,6 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
 .opt-name { display: block; font-size: 0.9rem; font-weight: 550; }
 .opt-qty { display: block; font-size: 0.78rem; color: var(--muted); }
 
-.fixed-list { margin: 0.6rem 0 0; padding-left: 1.05rem; font-size: 0.85rem; color: var(--muted); }
 
 /* ------------------------------------------------------------------ foot */
 
