@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testes — Plano Alimentar</title>
+  <link rel="stylesheet" href="app.css">
+  <style>
+    main { padding: 1rem; max-width: 720px; margin: 0 auto; }
+    .row { display: flex; gap: .6rem; padding: .45rem .6rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    .tag { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pass .tag { color: var(--accent); }
+    .fail { background: rgba(200, 60, 60, .12); }
+    .fail .tag { color: #c83c3c; }
+    .msg { display: block; color: var(--muted); font-size: .8rem; }
+    #total { font-size: 1.1rem; font-weight: 700; padding: .8rem .6rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Testes das funções puras</h1>
+    <div id="total">a executar…</div>
+    <div id="list"></div>
+  </main>
+
+  <script type="module">
+    import { runTests } from './src/tests.js';
+
+    const results = runTests();
+    const failed = results.filter((r) => !r.ok);
+
+    document.getElementById('list').innerHTML = results.map((r) =>
+      `<div class="row ${r.ok ? 'pass' : 'fail'}"><span class="tag">${r.ok ? 'PASS' : 'FAIL'}</span>` +
+      `<span>${r.name}${r.ok ? '' : `<span class="msg">${r.message}</span>`}</span></div>`).join('');
+
+    const total = document.getElementById('total');
+    total.textContent = `${results.length - failed.length}/${results.length} passaram`;
+    total.style.color = failed.length ? '#c83c3c' : 'var(--accent)';
+  </script>
+</body>
+</html>
