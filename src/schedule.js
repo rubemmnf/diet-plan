@@ -36,7 +36,7 @@ export function mealStatuses(meals, now = new Date()) {
 }
 
 // Refeição em foco: a do relógio, avançando enquanto ela já estiver marcada
-// como feita. Marcar o almoço às 12:45 joga o foco no lanche das 16:00, mesmo
+// como feita. Marcar o almoço às 12:45 joga o foco no lanche das 15:30, mesmo
 // que ainda não seja hora. Com tudo marcado, para na última.
 export function focusMealIndex(meals, state, now = new Date()) {
   const done = (state && state.done) || {};

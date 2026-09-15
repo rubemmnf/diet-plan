@@ -2,7 +2,7 @@
 // Redutores puros + uma casca fina de localStorage que nunca lança erro.
 import { rollDay } from './picker.js';
 
-export const STORAGE_KEY = 'diet-plan:v2';
+export const STORAGE_KEY = 'diet-plan:v3';
 export const STATE_VERSION = 1;
 
 // YYYY-MM-DD no fuso local (Date.toISOString usaria UTC e viraria o dia cedo demais).

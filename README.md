@@ -5,7 +5,7 @@ App de página única para seguir o plano alimentar sem rolar a lista inteira de
 - Sorteia **uma** opção por categoria, uma vez por dia, e trava a escolha (recarregar não muda nada).
 - Mostra sempre qual é a **refeição de agora** numa barra fixa no topo, com botão "Ir".
 - Toque numa opção para trocar; 🎲 re-sorteia a categoria, a refeição ou o dia inteiro.
-- Marque cada refeição como feita — a barra de progresso mostra `3/5`.
+- Marque cada refeição como feita — a barra de progresso mostra `3/7`.
 - Vira o dia sozinho à meia-noite: novas escolhas, marcações zeradas.
 - Funciona offline e instala na tela inicial do celular.
 
@@ -29,7 +29,7 @@ Relógio simulado para teste: <http://localhost:8123/?now=2026-08-24T13:00>
 node src/tests.js
 ```
 
-Ou abra <http://localhost:8123/tests.html> no navegador. São 33 testes das funções puras
+Ou abra <http://localhost:8123/tests.html> no navegador. São 35 testes das funções puras
 (sorteio, relógio, estado, tolerância a storage quebrado).
 
 ## Publicar de graça no GitHub Pages
@@ -69,7 +69,7 @@ Como compensação, ao abrir o app o topo avisa se a refeição atual já passou
 
 | Arquivo | Papel |
 |---|---|
-| `src/data.js` | O plano em forma de dados (refeição → variantes → categorias → opções) |
+| `src/data.js` | O plano em forma de dados (refeição → variantes → categorias → opções), transcrito do PDF "Plano Setembro" (15/09/2026) |
 | `src/model.js` | Consultas puras sobre esses dados |
 | `src/picker.js` | Sorteio (o gerador aleatório entra por parâmetro, então dá para testar) |
 | `src/schedule.js` | Qual refeição é a de agora, dado um relógio |
@@ -78,4 +78,4 @@ Como compensação, ao abrir o app o topo avisa se a refeição atual já passou
 | `src/notify.js` | Lembretes |
 | `src/main.js` | Boot e ligação das peças |
 | `sw.js` | Offline e exibição das notificações |
-| `gemini-code-1787141857687.html` | Plano original, mantido como fonte de referência |
+| `gemini-code-1787141857687.html` | Plano anterior, mantido só como histórico |

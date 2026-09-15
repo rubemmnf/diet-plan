@@ -60,9 +60,20 @@ test('findVariant / findCategory / findOption navegam a árvore', () => {
 
 test('activeVariant usa a variante salva e cai na primeira quando não há escolha', () => {
   const meal = findMeal(MEALS, 'lanche-tarde');
-  assertEqual(activeVariant(meal, { 'lanche-tarde': 'whey' }).id, 'whey');
-  assertEqual(activeVariant(meal, {}).id, 'iogurte');
-  assertEqual(activeVariant(meal, { 'lanche-tarde': 'nao-existe' }).id, 'iogurte');
+  assertEqual(activeVariant(meal, { 'lanche-tarde': 'opcao-3' }).id, 'opcao-3');
+  assertEqual(activeVariant(meal, {}).id, 'principal');
+  assertEqual(activeVariant(meal, { 'lanche-tarde': 'nao-existe' }).id, 'principal');
+});
+
+test('plano: horários HH:MM em ordem crescente e ids únicos', () => {
+  const times = MEALS.map((meal) => meal.time);
+  times.forEach((time) => assert(/^\d{2}:\d{2}$/.test(time), `horário inválido: ${time}`));
+  assertEqual([...times].sort(), times, 'refeições fora de ordem');
+  assertEqual(new Set(MEALS.map((meal) => meal.id)).size, MEALS.length, 'id de refeição repetido');
+  MEALS.forEach((meal) => meal.variants.forEach((variant) => variant.categories.forEach((cat) => {
+    const ids = cat.options.map((option) => option.id);
+    assertEqual(new Set(ids).size, ids.length, `id repetido em ${meal.id}/${variant.id}/${cat.id}`);
+  })));
 });
 
 // --------------------------------------------------------------- picker.js
@@ -79,15 +90,15 @@ test('pickN nunca devolve mais itens do que existem', () => {
   assertEqual(pickN([], 2, seededRng(1)).length, 0);
 });
 
-test('rollCategory respeita pick=2 dos vegetais', () => {
-  const cat = findCategory(findVariant(findMeal(MEALS, 'almoco'), 'default'), 'vegetais');
+test('rollCategory respeita pick=2', () => {
+  const cat = { id: 'x', pick: 2, options: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
   assertEqual(rollCategory(cat, seededRng(3)).length, 2);
 });
 
 test('rollVariant escolhe entre as variantes existentes', () => {
   const meal = findMeal(MEALS, 'lanche-tarde');
   const id = rollVariant(meal, seededRng(5));
-  assert(['iogurte', 'whey'].includes(id), 'variante inválida');
+  assert(['principal', 'opcao-1', 'opcao-2', 'opcao-3'].includes(id), 'variante inválida');
   assertEqual(rollVariant(findMeal(MEALS, 'cafe'), seededRng(5)), 'default');
 });
 
@@ -99,36 +110,44 @@ test('rollMeal preenche todas as categorias da variante ativa', () => {
     'cafe/default/bebida',
     'cafe/default/carboidrato',
     'cafe/default/fruta',
+    'cafe/default/laticinio',
     'cafe/default/proteina',
   ]);
-  assertEqual(out.picks['cafe/default/bebida'], ['leite']);
+});
+
+test('variante só com itens fixos sorteia sem categorias', () => {
+  const meal = findMeal(MEALS, 'lanche-tarde');
+  const state = { variant: { 'lanche-tarde': 'opcao-2' }, picks: {}, locked: { 'lanche-tarde': true } };
+  const out = rollMeal(meal, state, { rng: seededRng(1) });
+  assertEqual(out.variantId, 'opcao-2');
+  assertEqual(out.picks, {});
 });
 
 test('rollMeal preserva categorias travadas pelo usuário', () => {
   const meal = findMeal(MEALS, 'cafe');
   const state = {
     variant: { cafe: 'default' },
-    picks: { 'cafe/default/proteina': ['creme-ricota'] },
+    picks: { 'cafe/default/proteina': ['atum'] },
     locked: { 'cafe/default/proteina': true },
   };
   const out = rollMeal(meal, state, { rng: seededRng(2) });
-  assertEqual(out.picks['cafe/default/proteina'], ['creme-ricota']);
+  assertEqual(out.picks['cafe/default/proteina'], ['atum']);
 });
 
 test('rollMeal com force ignora o trava e re-sorteia', () => {
   const meal = findMeal(MEALS, 'almoco');
   const state = {
     variant: {},
-    picks: { 'almoco/default/proteina': ['ovo'] },
+    picks: { 'almoco/default/proteina': ['frango-grelhado'] },
     locked: { 'almoco/default/proteina': true },
   };
   const out = rollMeal(meal, state, { rng: seededRng(99), force: true });
   assert(out.picks['almoco/default/proteina'].length === 1, 'deve sortear 1 proteína');
 });
 
-test('rollDay preenche as 5 refeições', () => {
+test('rollDay preenche as 7 refeições', () => {
   const next = rollDay(MEALS, defaultState('2026-08-24'), { rng: seededRng(42) });
-  assertEqual(Object.keys(next.variant).length, 5);
+  assertEqual(Object.keys(next.variant).length, 7);
   MEALS.forEach((meal) => {
     const variant = activeVariant(meal, next.variant);
     variant.categories.forEach((cat) => {
@@ -153,35 +172,35 @@ test('timeToMinutes converte HH:MM', () => {
 
 test('currentMealIndex acompanha o relógio', () => {
   assertEqual(currentMealIndex(MEALS, at('06:00')), 0);
-  assertEqual(currentMealIndex(MEALS, at('07:30')), 0);
-  assertEqual(currentMealIndex(MEALS, at('10:05')), 1);
-  assertEqual(currentMealIndex(MEALS, at('12:45')), 2);
-  assertEqual(currentMealIndex(MEALS, at('14:29')), 2);
-  assertEqual(currentMealIndex(MEALS, at('16:30')), 3);
-  assertEqual(currentMealIndex(MEALS, at('18:00')), 3);
-  assertEqual(currentMealIndex(MEALS, at('23:59')), 4);
+  assertEqual(currentMealIndex(MEALS, at('07:30')), 1);
+  assertEqual(currentMealIndex(MEALS, at('10:05')), 2);
+  assertEqual(currentMealIndex(MEALS, at('12:45')), 3);
+  assertEqual(currentMealIndex(MEALS, at('14:29')), 3);
+  assertEqual(currentMealIndex(MEALS, at('16:30')), 4);
+  assertEqual(currentMealIndex(MEALS, at('18:00')), 4);
+  assertEqual(currentMealIndex(MEALS, at('23:59')), 6);
 });
 
 test('mealStatuses marca passado / agora / futuro', () => {
-  assertEqual(mealStatuses(MEALS, at('12:45')), ['past', 'past', 'now', 'upcoming', 'upcoming']);
+  assertEqual(mealStatuses(MEALS, at('12:45')), ['past', 'past', 'past', 'now', 'upcoming', 'upcoming', 'upcoming']);
 });
 
 test('antes da primeira refeição nada está marcado como agora', () => {
-  assertEqual(mealStatuses(MEALS, at('05:00')), ['upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+  assertEqual(mealStatuses(MEALS, at('05:00')), Array(7).fill('upcoming'));
 });
 
 test('focusMealIndex segue o relógio quando nada foi marcado', () => {
-  assertEqual(focusMealIndex(MEALS, { done: {} }, at('12:45')), 2);
+  assertEqual(focusMealIndex(MEALS, { done: {} }, at('12:45')), 3);
   assertEqual(focusMealIndex(MEALS, { done: {} }, at('05:00')), 0);
 });
 
 test('focusMealIndex pula para a próxima refeição depois de marcar a atual', () => {
-  assertEqual(focusMealIndex(MEALS, { done: { almoco: true } }, at('12:45')), 3);
+  assertEqual(focusMealIndex(MEALS, { done: { almoco: true } }, at('12:45')), 4);
 });
 
 test('focusMealIndex pula várias refeições marcadas seguidas', () => {
   const done = { almoco: true, 'lanche-tarde': true };
-  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), 4);
+  assertEqual(focusMealIndex(MEALS, { done }, at('12:45')), 5);
 });
 
 test('focusMealIndex para na última refeição quando tudo já foi marcado', () => {
@@ -191,7 +210,7 @@ test('focusMealIndex para na última refeição quando tudo já foi marcado', ()
 
 test('focusMealIndex ignora refeições já marcadas que ficaram para trás', () => {
   // Café marcado de manhã não deve mexer no foco da tarde.
-  assertEqual(focusMealIndex(MEALS, { done: { cafe: true } }, at('17:30')), 3);
+  assertEqual(focusMealIndex(MEALS, { done: { cafe: true } }, at('17:30')), 4);
 });
 
 // ---------------------------------------------------------------- state.js
@@ -235,8 +254,8 @@ test('rolloverIfNeeded não mexe em nada no mesmo dia', () => {
 
 test('setPick troca a escolha e trava a categoria', () => {
   const s = rollDay(MEALS, defaultState('2026-08-24'), { rng: seededRng(4) });
-  const next = setPick(s, 'cafe/default/proteina', 'queijo-minas');
-  assertEqual(next.picks['cafe/default/proteina'], ['queijo-minas']);
+  const next = setPick(s, 'cafe/default/proteina', 'atum');
+  assertEqual(next.picks['cafe/default/proteina'], ['atum']);
   assertEqual(next.locked['cafe/default/proteina'], true);
 });
 
@@ -297,7 +316,7 @@ test('doneCount conta só as refeições marcadas', () => {
 test('estado é tratado como imutável pelos redutores', () => {
   const s = rollDay(MEALS, defaultState('2026-08-24'), { rng: seededRng(4) });
   const before = JSON.stringify(s);
-  setPick(s, 'cafe/default/proteina', 'queijo-minas');
+  setPick(s, 'cafe/default/proteina', 'atum');
   togglePick(s, 'almoco/default/vegetais', 'tomate');
   assertEqual(JSON.stringify(s), before, 'o estado original não pode ser mutado');
 });
